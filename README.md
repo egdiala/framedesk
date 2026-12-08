@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FrameDesk
 
-## Getting Started
+Content management for media teams: two workspaces, search and filters, item details, metadata editing, and publish/unpublish under workspace-scoped permissions. The GraphQL backend is mocked in the browser, with realistic latency, partial responses and failure scenarios.
 
-First, run the development server:
+Built for the Circo Senior Frontend Engineer take-home.
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev          # http://localhost:3000
+pnpm test         # Vitest + Testing Library + msw/node
+pnpm typecheck
+pnpm lint
+pnpm codegen      # regenerate typed documents from src/mocks/schema.graphql
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires Node 22+ and pnpm. No backend or environment variables are needed: the mock backend is a service worker (`public/mockServiceWorker.js`) that runs in every environment, the production build included.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Deployed preview: _not deployed yet (see "Not completed")._
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Demo controls
 
-## Learn More
+The **Demo controls** pill (bottom right, also in the sidebar) opens a tray with:
 
-To learn more about Next.js, take a look at the following resources:
+- **Roles:** Owner / Editor / Viewer per workspace, in two modes.
+  - *Switch role* updates the server and tells the app. The UI adapts without a reload.
+  - *Server only* updates the server without telling the app, as if access were revoked elsewhere. Use this for scenario B.
+- **Scenarios:** each toggle is mirrored to `?scenario=`, so a link reproduces it (for example `/w/ws_harbor?scenario=slow-a,publish-timeout`).
+- **Reset demo data:** restores the seed and refetches.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Default roles: **Owner** in Harbor Daily, **Editor** in Kilo Studios. This shows that permissions are scoped to the workspace.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Add `?devtools` to the URL to show TanStack Query Devtools.
 
-## Deploy on Vercel
+## Reproducing the failure scenarios
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Scenario | Steps | Automated test |
+|---|---|---|
+| **A**: late response from the previous workspace | Turn on *Slow Harbor Daily* (or open `/w/ws_harbor?scenario=slow-a`). Reload, then switch to Kilo Studios straight away. Kilo's content appears; Harbor's never flashes in. | `tests/scenario-a-workspace-race.test.tsx` |
+| **B**: role drops while the item is open | In Harbor Daily (Owner), open *Morning briefing*. In Demo controls choose *Server only*, then Harbor Daily → *Editor*. Click **Publish**: the server rejects it, a toast and an inline message explain, permissions are refetched, the role badge changes to Editor, Publish disables with its reason, and the item stays Draft. | `tests/scenario-b-permission-downgrade.test.tsx` |
+| **C**: publish commits but the client times out | Turn on *Publish times out*. Publish a draft: **Publishing…** for 5s, then **Confirming…** while the app reads the item back, then **Published**. The network tab shows one publish request. | `tests/scenario-c-uncertain-publish.test.tsx` |
+| **D**: video still processing | In Kilo Studios set your role to *Owner* (so permission isn't the reason), then open *Season 2 Trailer*. Publish is disabled with "Still processing (N%)". Progress advances while the sheet is open, and Publish enables at 100%. | `tests/scenario-d-processing.test.tsx` |
+| Partial response | Turn on *Thumbnail failure*. The list still renders, one thumbnail shows a placeholder (with a tooltip), and a non-blocking banner explains. | `tests/fetcher.test.ts` |
+| Mutation failure | Turn on *Saving fails*, then edit an item and save. The form keeps your values and shows a form-level error. | Manual |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Docs
+
+- [Architecture: decisions and trade-offs](docs/ARCHITECTURE.md)
+- [Design notes](docs/DESIGN_NOTES.md)
+- [AI assistance disclosure](docs/AI_USAGE.md)
+
+## Not completed
+
+- **Deployed preview.** The production build runs locally with the mock (checked with `pnpm build && pnpm start`), but it hasn't been pushed to Vercel. That needs an account login.
+- **Dark mode.** The tokens are light-only.
+- **End-to-end tests.** The scenario tests use jsdom. A Playwright suite would also cover real layout, focus and the service worker.
+- **Bulk actions, pagination and list virtualisation.** Out of scope for ~12 items per workspace; the list skips its enter/exit animation above 40 rows.
+- **Skullet skeletons** are slightly taller or shorter than the real content in a few places (dev-only warnings about a few pixels of shift). A fuller `sample` would remove them.
