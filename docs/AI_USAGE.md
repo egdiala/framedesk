@@ -12,6 +12,7 @@ Built with **Claude Code (Claude Opus 5.5)** from a written plan (`PLAN.md`) tha
 | UI components, motion, skeletons | Yes | _to fill in_ |
 | Tests | Yes; the AI also checked that the scenario A tests fail when the workspace guard is removed | _to fill in_ |
 | README, ARCHITECTURE.md | Yes | _to fill in_ |
+| Post-build polish pass (five review skills, below) | Yes, with measured before/after evidence | _to fill in_ |
 
 ## Where the AI deviated from or refined the plan (each flagged to Stephen)
 
@@ -22,3 +23,13 @@ Built with **Claude Code (Claude Opus 5.5)** from a written plan (`PLAN.md`) tha
 - **Reset uses `resetQueries()`** rather than `clear()`, so mounted queries refetch at once.
 - **The app renders client-only** (`ssr: false` at the root): the backend is a service worker, and MSW's browser build can't be bundled for the server.
 - **`cacheComponents`/`partialPrefetching` were removed** from the create-next-app template: they validate server rendering, which this app doesn't do.
+
+## Post-build polish pass
+
+After the plan was complete, five review skills ran in order, each one's fixes committed before the next:
+
+1. **break-ui:** worst-case, empty, single-item and 1,200-row fixtures enter at the mock boundary behind a dev-only `?data=` toggle (`src/features/dev/`). Fixes: titles wrap anywhere in the sheet, `dir="auto"` for RTL, a `title` on truncated text, an image `onError` fallback, absolute dates after 7 days, clock-skew-safe "just now", single-line titles enforced in the resolver and form, progress clamped to 0–100, the table only at `lg` (cards below), and rendering capped at 60 rows with "Show more". The 1,200-row load went from 9.6s to 1.6s.
+2. **fix-layout-shift:** every route was measured on Slow 4G with the cache off at 390/1440px. Fixes: space is reserved for the workspace-name line, the sidebar list, the role badge, the "Updating…" label and inline form errors; the processing cell has a fixed height; the toolbar no longer wraps. Load CLS went to 0 on every route.
+3. **mobile-native:** a `viewport` export (`viewport-fit=cover`, `interactive-widget`, theme colour), safe-area padding on the header, sheets and fixed elements, no tap highlight, no page overscroll, 16px inputs on touch, and `touch-action`/`user-select` on controls. Safe areas, input zoom and the keyboard still need a real-device check.
+4. **review-animations:** list row enter/exit motion removed (frequent and keyboard-driven; the exit fade also caused a jump); no-overshoot tween for progress and measured height; drawer curve on the sheet; reduced-motion coverage for the CSS primitives and the checkmark.
+5. **emil-design-eng:** Button presses scale to 0.97 with explicit transition properties (no `transition-all`), cards scale to 0.98, follow-up tooltips open instantly, and popovers/menus ease out over 150ms and close in 100ms.
