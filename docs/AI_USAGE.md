@@ -6,5 +6,8 @@ Built with Claude Code (Claude Opus 5.5) working from a written plan (`PLAN.md`)
 |---|---|---|
 | Project scaffold + tooling config | Yes (create-next-app, shadcn init, Vitest/codegen config) | |
 | Design research notes | Yes (Mobbin searches, summarised) | |
+| Schema, seed data, resolvers, MSW handlers | Yes, from the schema and rules in PLAN.md | |
+| Fetcher + error model, fetcher tests | Yes, from the error model in PLAN.md | |
+| Query keys, hooks, cache writes, eligibility, publish state machine | Yes, from PLAN.md §4 | |
 
 _Updated each phase._
