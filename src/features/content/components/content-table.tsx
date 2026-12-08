@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { TruncatedText } from "@/components/truncated-text";
 import { cn } from "@/lib/utils";
 import type { Content } from "../types";
 import { TypeLabel, VisibilityLabel } from "./labels";
@@ -71,9 +72,9 @@ export function ContentTable({ items, onOpen, selectedId }: { items: Content[]; 
                         e.stopPropagation();
                         onOpen(item.id, e.currentTarget);
                       }}
-                      className="min-w-0 truncate rounded text-left font-medium text-foreground"
+                      className="min-w-0 rounded text-left font-medium text-foreground"
                     >
-                      {item.title}
+                      <TruncatedText text={item.title} />
                     </button>
                   </div>
                 </td>
