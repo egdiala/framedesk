@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { morph } from "@/lib/motion";
 import { db } from "@/mocks/db";
 import { type Dataset, DATASETS } from "@/mocks/datasets";
@@ -32,7 +33,7 @@ export function DataToggle() {
   useEffect(() => {
     if (!moveFocus.current) return;
     moveFocus.current = false;
-    shell.current?.querySelector<HTMLElement>(expanded ? "[aria-checked=true]" : "[data-pill]")?.focus();
+    shell.current?.querySelector<HTMLElement>(expanded ? "[aria-pressed=true]" : "[data-pill]")?.focus();
   }, [expanded]);
 
   function select(next: Dataset) {
@@ -71,23 +72,28 @@ export function DataToggle() {
       >
         <AnimatePresence mode="popLayout" initial={false}>
           {expanded ? (
-            <motion.div key="switcher" layout="position" {...swap} role="radiogroup" aria-label="Fixture data (dev only)" className="flex gap-0.5">
-              {DATASETS.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  role="radio"
-                  aria-checked={active === d}
-                  onClick={() => select(d)}
-                  className={
-                    active === d
-                      ? "rounded-full bg-white px-2.5 py-1 font-medium text-neutral-900 shadow-sm"
-                      : "rounded-full px-2.5 py-1 text-neutral-600"
-                  }
-                >
-                  {DATASET_LABELS[d]}
-                </button>
-              ))}
+            <motion.div key="switcher" layout="position" {...swap}>
+              <ToggleGroup
+                aria-label="Fixture data (dev only)"
+                value={[active]}
+                // Single choice: pressing the active item again would empty the group, so ignore that.
+                onValueChange={([value]) => {
+                  const next = DATASETS.find((d) => d === value);
+                  if (next) select(next);
+                }}
+                spacing={0.5}
+                size="sm"
+              >
+                {DATASETS.map((d) => (
+                  <ToggleGroupItem
+                    key={d}
+                    value={d}
+                    className="h-6 rounded-full! px-2.5 text-[11px] text-neutral-600 hover:bg-transparent hover:text-neutral-900 aria-pressed:bg-white aria-pressed:text-neutral-900 aria-pressed:shadow-sm"
+                  >
+                    {DATASET_LABELS[d]}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
             </motion.div>
           ) : (
             <motion.button
