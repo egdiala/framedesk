@@ -20,7 +20,7 @@ export function ContentCardList({ items, onOpen }: { items: Content[]; onOpen: O
                 type="button"
                 data-row-id={item.id}
                 onClick={(e) => onOpen(item.id, e.currentTarget)}
-                className="flex w-full items-center gap-3 rounded-2xl border bg-background p-3 text-left transition-colors active:bg-muted/60"
+                className="flex w-full items-center gap-3 rounded-2xl border bg-background p-3 text-left transition-[background-color,scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] active:bg-muted/60"
               >
                 <Thumbnail item={item} className="size-14" />
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">

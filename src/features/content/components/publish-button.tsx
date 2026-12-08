@@ -1,11 +1,9 @@
 "use client";
 
-import { motion } from "motion/react";
 import { MorphText } from "@/components/morph-text";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Permissions } from "@/features/permissions/lib/can";
-import { snappy } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { usePublishAction } from "../api/use-publish-action";
 import { getPublishEligibility, type PublishAction } from "../lib/eligibility";
@@ -49,7 +47,6 @@ export function PublishButton({ item, perms, publish }: { item: Content; perms: 
       aria-describedby={!eligibility.allowed && !inFlight ? "publish-reason" : undefined}
       onClick={() => void publish.run(action)}
       className={cn("h-10 min-w-36 rounded-full px-5", inFlight && "data-disabled:cursor-progress data-disabled:opacity-80")}
-      render={<motion.button whileTap={disabled ? undefined : { scale: 0.97 }} transition={snappy} />}
     >
       <MorphText announce>{label}</MorphText>
     </Button>
