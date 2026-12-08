@@ -68,7 +68,7 @@ export function ContentDetailSheet({ workspaceId, workspaceName, itemId, perms, 
     >
       <SheetContent
         finalFocus={returnFocus}
-        className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:inset-y-2 data-[side=right]:sm:right-2 data-[side=right]:sm:h-auto data-[side=right]:sm:max-w-[440px] data-[side=right]:sm:rounded-2xl data-[side=right]:sm:border"
+        className="gap-0 overflow-y-auto overscroll-contain pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] data-[side=right]:w-full data-[side=right]:sm:inset-y-2 data-[side=right]:sm:right-2 data-[side=right]:sm:h-auto data-[side=right]:sm:max-w-[440px] data-[side=right]:sm:rounded-2xl data-[side=right]:sm:border"
       >
         {detail.isError && !detail.data ? (
           <div className="p-6 pt-14" role="alert">

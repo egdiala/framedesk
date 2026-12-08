@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SidebarBody workspaceId={workspaceId} layoutGroup="desktop" onOpenDemo={() => setDemoOpen(true)} />
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-background/90 px-4 backdrop-blur md:hidden">
+      <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center justify-between border-b bg-background/90 pt-[env(safe-area-inset-top,0px)] pr-[max(1rem,env(safe-area-inset-right,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] backdrop-blur md:hidden">
         <Wordmark />
         <div className="flex items-center gap-2">
           <RoleBadge workspaceId={workspaceId} />
@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <Sheet open={navOpen} onOpenChange={setNavOpen}>
-        <SheetContent side="left" className="w-72 bg-surface p-0">
+        <SheetContent side="left" className="w-72 overscroll-contain bg-surface p-0 pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SidebarBody
             workspaceId={workspaceId}

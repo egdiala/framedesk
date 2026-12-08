@@ -33,7 +33,7 @@ export function DataToggle() {
       role="radiogroup"
       aria-label="Fixture data (dev only)"
       style={{ fontFamily: "system-ui, sans-serif" }}
-      className="fixed bottom-3 left-1/2 z-[60] flex -translate-x-1/2 gap-0.5 rounded-full bg-neutral-200 p-0.5 text-[11px] shadow-sm"
+      className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-1/2 z-[60] flex whitespace-nowrap -translate-x-1/2 gap-0.5 rounded-full bg-neutral-200 p-0.5 text-[11px] shadow-sm"
     >
       {DATASETS.map((d) => (
         <button

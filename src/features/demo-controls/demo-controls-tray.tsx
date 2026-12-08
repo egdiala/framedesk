@@ -110,7 +110,7 @@ export function DemoControlsTray({ open, onOpenChange }: { open: boolean; onOpen
   }
 
   return (
-    <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end">
+    <div className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col items-end">
       <AnimatePresence initial={false} mode="popLayout">
         {open ? (
           <motion.section
@@ -131,7 +131,7 @@ export function DemoControlsTray({ open, onOpenChange }: { open: boolean; onOpen
                 </Button>
               </header>
 
-              <div className="flex max-h-[70vh] flex-col gap-5 overflow-y-auto p-4">
+              <div className="flex max-h-[70dvh] flex-col gap-5 overflow-y-auto overscroll-contain p-4">
                 <section className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Roles</h3>
