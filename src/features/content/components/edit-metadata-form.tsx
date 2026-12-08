@@ -67,7 +67,7 @@ export function EditMetadataForm(props: {
                   Description
                 </FieldLabel>
                 <span
-                  className={cn("tabular text-xs", length > DESCRIPTION_MAX ? "text-destructive" : "text-muted-foreground")}
+                  className={cn("tabular text-xs", length > DESCRIPTION_MAX ? "text-failed" : "text-muted-foreground")}
                   aria-live="polite"
                 >
                   {length}/{DESCRIPTION_MAX}
