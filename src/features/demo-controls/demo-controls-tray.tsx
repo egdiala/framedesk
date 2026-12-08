@@ -16,11 +16,18 @@ import type { Role } from "@/graphql/generated/graphql";
 // UI that touches the mock directly; the app itself only talks to the backend over GraphQL.
 import { db } from "@/mocks/db";
 import { type Scenario, SCENARIO_LABELS, SCENARIOS, scenarios } from "@/mocks/scenarios";
-import { smooth, snappy } from "@/lib/motion";
+import { morph, snappy } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const ROLES: Role[] = ["OWNER", "EDITOR", "VIEWER"];
 type Mode = "notify" | "silent";
+
+/** Panel content fades in once the shape has mostly opened, and gets out of the way fast on close. */
+const fade = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.15, delay: 0.1 } },
+  exit: { opacity: 0, transition: { duration: 0.08 } },
+};
 
 function useScenarioList() {
   return useSyncExternalStore(scenarios.subscribe, scenarios.list, scenarios.list);
@@ -110,28 +117,66 @@ export function DemoControlsTray({ open, onOpenChange }: { open: boolean; onOpen
   }
 
   return (
-    <div className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 flex flex-col items-end">
-      <AnimatePresence initial={false} mode="popLayout">
-        {open ? (
-          <motion.section
-            key="tray"
-            layoutId="demo-tray"
-            transition={smooth}
-            aria-label="Demo controls"
-            className="w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border bg-popover shadow-[0_12px_40px_-12px_rgb(0_0_0/0.25)]"
+    // The pill stays mounted and the panel opens over it, sharing one layoutId, so Motion morphs
+    // one shape into the other instead of swapping two elements.
+    <div className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40">
+      <motion.button
+        layoutId="demo-tray"
+        transition={morph}
+        type="button"
+        whileTap={{ scale: 0.97 }}
+        onClick={() => onOpenChange(true)}
+        aria-expanded={open}
+        aria-hidden={open || undefined}
+        tabIndex={open ? -1 : undefined}
+        style={{ borderRadius: 20 }}
+        className="inline-flex h-10 items-center gap-2 border bg-popover px-4 text-sm font-medium shadow-[0_8px_24px_-10px_rgb(0_0_0/0.3)]"
+      >
+        {/* layout="position" opts these into Motion's scale correction, so they don't stretch with the shape. */}
+        <motion.span layout="position" transition={morph} className="grid">
+          <FlaskConical className="size-4" aria-hidden />
+        </motion.span>
+        <motion.span layoutId="demo-tray-label" transition={morph} className="whitespace-nowrap">
+          Demo controls
+        </motion.span>
+        {active.length > 0 && (
+          <motion.span
+            layout="position"
+            transition={morph}
+            className="tabular grid size-5 place-items-center rounded-full bg-foreground text-[11px] text-background"
           >
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.08 } }} exit={{ opacity: 0 }}>
-              <header className="flex items-center justify-between border-b px-4 py-3">
-                <div>
-                  <h2 className="text-sm font-semibold">Demo controls</h2>
-                  <p className="text-xs text-muted-foreground">Simulate the server changing under you.</p>
-                </div>
+            {active.length}
+          </motion.span>
+        )}
+      </motion.button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.section
+            layoutId="demo-tray"
+            transition={morph}
+            aria-label="Demo controls"
+            style={{ borderRadius: 16 }}
+            className="absolute right-0 bottom-0 w-[min(22rem,calc(100vw-2rem))] overflow-hidden border bg-popover shadow-[0_12px_40px_-12px_rgb(0_0_0/0.25)]"
+          >
+            <header className="flex items-start justify-between border-b px-4 py-3">
+              <div className="flex flex-col">
+                {/* Sized to its text, like the pill's label, so the morph moves it without stretching it. */}
+                <motion.h2 layoutId="demo-tray-label" transition={morph} className="w-fit text-sm font-medium whitespace-nowrap">
+                  Demo controls
+                </motion.h2>
+                <motion.p {...fade} className="text-xs text-muted-foreground">
+                  Simulate the server changing under you.
+                </motion.p>
+              </div>
+              <motion.div {...fade}>
                 <Button variant="ghost" size="icon-sm" aria-label="Close demo controls" onClick={() => onOpenChange(false)}>
                   <X />
                 </Button>
-              </header>
+              </motion.div>
+            </header>
 
-              <div className="flex max-h-[70dvh] flex-col gap-5 overflow-y-auto overscroll-contain p-4">
+            <motion.div {...fade} className="flex max-h-[70dvh] flex-col gap-5 overflow-y-auto overscroll-contain p-4">
                 <section className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Roles</h3>
@@ -178,28 +223,8 @@ export function DemoControlsTray({ open, onOpenChange }: { open: boolean; onOpen
                 <Button variant="outline" className="rounded-full" onClick={() => void reset()}>
                   <RotateCcw aria-hidden /> Reset demo data
                 </Button>
-              </div>
             </motion.div>
           </motion.section>
-        ) : (
-          <motion.button
-            key="pill"
-            layoutId="demo-tray"
-            transition={smooth}
-            type="button"
-            whileTap={{ scale: 0.97 }}
-            onClick={() => onOpenChange(true)}
-            aria-expanded={false}
-            className="inline-flex h-10 items-center gap-2 rounded-full border bg-popover px-4 text-sm font-medium shadow-[0_8px_24px_-10px_rgb(0_0_0/0.3)]"
-          >
-            <FlaskConical className="size-4" aria-hidden />
-            Demo controls
-            {active.length > 0 && (
-              <span className="tabular grid size-5 place-items-center rounded-full bg-foreground text-[11px] text-background">
-                {active.length}
-              </span>
-            )}
-          </motion.button>
         )}
       </AnimatePresence>
     </div>
