@@ -64,7 +64,7 @@ export function PublishButton({ item, perms, publish }: { item: Content; perms: 
   );
 }
 
-/** The inline line under the actions: why it's disabled, or what happened. Always visible, not just on hover. */
+/** The inline lines under the actions: what happened, and why it's disabled. Always visible, not just on hover. */
 export function PublishStatusNote({ item, perms, publish }: { item: Content; perms: Permissions | undefined; publish: Publish }) {
   if (publish.status === "unknown" && publish.message) {
     return (
@@ -79,16 +79,20 @@ export function PublishStatusNote({ item, perms, publish }: { item: Content; per
   if (publish.status === "reconciling") {
     return <p className="text-sm text-muted-foreground">The server didn&apos;t answer in time. Checking whether it went through…</p>;
   }
-  if (publish.status === "failed" && publish.message) {
-    return <p className="text-sm text-failed" role="alert">{publish.message}</p>;
-  }
-  if (publish.status !== "idle") return null;
+  if (publish.status === "pending" || publish.status === "success") return null;
+
   const action = item.publicationStatus === "PUBLISHED" ? "unpublish" : "publish";
   const eligibility = getPublishEligibility(item, perms, action);
-  if (eligibility.allowed) return null;
   return (
-    <p id="publish-reason" className="text-sm text-muted-foreground">
-      {eligibility.reason}
-    </p>
+    <div className="flex flex-col gap-1">
+      {publish.status === "failed" && publish.message && (
+        <p className="text-sm text-failed" role="alert">{publish.message}</p>
+      )}
+      {!eligibility.allowed && (
+        <p id="publish-reason" className="text-sm text-muted-foreground">
+          {eligibility.reason}
+        </p>
+      )}
+    </div>
   );
 }
