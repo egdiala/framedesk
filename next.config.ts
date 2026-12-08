@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // The mock backend executes the same SDL that codegen reads.
+      "*.graphql": { type: "raw" },
     },
   },
 };

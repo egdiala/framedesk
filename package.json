@@ -38,6 +38,7 @@
   "devDependencies": {
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/client-preset": "^7.0.1",
+    "@graphql-typed-document-node/core": "^3.2.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
@@ -52,6 +53,7 @@
     "jsdom": "^31.0.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
+    "vite": "^8.4.1",
     "vite-tsconfig-paths": "^6.1.1",
     "vitest": "^5.1.2"
   },

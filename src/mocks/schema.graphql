@@ -1,0 +1,88 @@
+enum Role {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum ContentType {
+  VIDEO
+  ARTICLE
+  PODCAST
+  IMAGE
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum Visibility {
+  PUBLIC
+  UNLISTED
+  PRIVATE
+}
+
+enum ProcessingStatus {
+  PROCESSING
+  READY
+  FAILED
+}
+
+type Workspace {
+  id: ID!
+  name: String!
+  slug: String!
+}
+
+type WorkspacePermissions {
+  workspaceId: ID!
+  role: Role!
+  canEdit: Boolean!
+  canPublish: Boolean!
+  canUnpublish: Boolean!
+}
+
+type Content {
+  id: ID!
+  workspaceId: ID!
+  title: String!
+  description: String
+  "Nullable on purpose: the thumbnail-error scenario fails this field alone, giving a partial response."
+  thumbnailUrl: String
+  type: ContentType!
+  publicationStatus: PublicationStatus!
+  visibility: Visibility!
+  processingStatus: ProcessingStatus!
+  "0–100 while PROCESSING."
+  processingProgress: Int
+  "ISO 8601."
+  updatedAt: String!
+}
+
+input ContentFilter {
+  types: [ContentType!]
+  statuses: [PublicationStatus!]
+  visibilities: [Visibility!]
+  processing: [ProcessingStatus!]
+}
+
+input UpdateContentInput {
+  workspaceId: ID!
+  id: ID!
+  title: String!
+  description: String
+  visibility: Visibility!
+}
+
+type Query {
+  workspaces: [Workspace!]!
+  workspacePermissions(workspaceId: ID!): WorkspacePermissions!
+  workspaceContent(workspaceId: ID!, search: String, filter: ContentFilter): [Content!]!
+  content(workspaceId: ID!, id: ID!): Content
+}
+
+type Mutation {
+  updateContentMetadata(input: UpdateContentInput!): Content!
+  publishContent(workspaceId: ID!, id: ID!, idempotencyKey: ID!): Content!
+  unpublishContent(workspaceId: ID!, id: ID!, idempotencyKey: ID!): Content!
+}

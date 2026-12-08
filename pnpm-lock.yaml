@@ -236,6 +236,9 @@ importers:
       '@graphql-codegen/client-preset':
         specifier: ^7.0.1
         version: 7.0.1(graphql@17.1.0)
+      '@graphql-typed-document-node/core':
+        specifier: ^3.2.0
+        version: 3.2.0(graphql@17.1.0)
       '@tailwindcss/turbopack':
         specifier: 4.3.3
         version: 4.3.3
@@ -278,6 +281,9 @@ importers:
       typescript:
         specifier: ^5
         version: 5.9.3
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1)
       vite-tsconfig-paths:
         specifier: ^6.1.1
         version: 6.1.1(typescript@5.9.3)(vite@8.4.1(@types/node@24.19.4)(jiti@2.7.0)(yaml@2.9.1))
