@@ -1,6 +1,5 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
-import tsconfigPaths from "vite-tsconfig-paths";
 import type { Plugin } from "vite";
 
 // Mirrors the Turbopack `*.graphql: raw` rule in next.config.ts.
@@ -12,7 +11,8 @@ const rawGraphql: Plugin = {
 };
 
 export default defineConfig({
-  plugins: [tsconfigPaths(), react(), rawGraphql],
+  plugins: [react(), rawGraphql],
+  resolve: { tsconfigPaths: true },
   test: {
     environment: "jsdom",
     globals: true,
