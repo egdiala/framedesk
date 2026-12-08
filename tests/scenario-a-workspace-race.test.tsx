@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { HARBOR } from "@/mocks/db";
 import { requestLog } from "@/mocks/handlers";
 import { latency, scenarios } from "@/mocks/scenarios";
-import { renderApp } from "./test-utils";
+import { renderApp, switchWorkspace } from "./test-utils";
 
 const HARBOR_TITLES = ["Port expansion vote delayed again", "Storm damage: what insurers will cover", "Weekend markets guide"];
 
@@ -20,7 +20,7 @@ describe("Scenario A: switching workspace while the previous one is still loadin
 
     // Harbor's content request is in flight (and slow). Switch before it lands.
     await waitFor(() => expect(requestLog).toContain("WorkspaceContent"));
-    await user.click(await screen.findByRole("link", { name: /Kilo Studios/ }));
+    await switchWorkspace(user, "Kilo Studios");
 
     expect((await screen.findAllByText("Season 2 Trailer")).length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "Content" })).toBeInTheDocument();
@@ -37,7 +37,7 @@ describe("Scenario A: switching workspace while the previous one is still loadin
     const { user } = renderApp(`/w/${HARBOR}`);
     expect((await screen.findAllByText(HARBOR_TITLES[0] ?? "")).length).toBeGreaterThan(0);
 
-        await user.click(await screen.findByRole("link", { name: /Kilo Studios/ }));
+        await switchWorkspace(user, "Kilo Studios");
 
     // While Kilo loads, Harbor's rows must already be gone (no placeholder carry-over).
     for (const title of HARBOR_TITLES) expect(visible(title)).toHaveLength(0);

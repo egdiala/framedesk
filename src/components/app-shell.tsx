@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { LayoutGrid, Menu } from "lucide-react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,7 @@ import { AccountMenu } from "@/features/account/components/account-menu";
 import { DemoControlsTray } from "@/features/demo-controls/demo-controls-tray";
 import { RoleBadge } from "@/features/permissions/components/role-badge";
 import { workspaceKeys } from "@/features/workspaces/api/keys";
-import { WorkspaceSwitcher } from "@/features/workspaces/components/workspace-switcher";
+import { scenarioHref } from "@/lib/scenario-href";
 import { Wordmark } from "./wordmark";
 
 function SidebarSection({ title, children }: { title: string; children: ReactNode }) {
@@ -22,21 +23,20 @@ function SidebarSection({ title, children }: { title: string; children: ReactNod
   );
 }
 
-function SidebarBody({ workspaceId, layoutGroup, onNavigate }: {
-  workspaceId: string;
-  layoutGroup: string;
-  onNavigate?: () => void;
-}) {
+function SidebarBody({ workspaceId, onNavigate }: { workspaceId: string; onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col gap-7 p-3 pt-5">
       <div className="px-2"><Wordmark /></div>
-      <SidebarSection title="Workspaces">
-        <WorkspaceSwitcher currentId={workspaceId} layoutGroup={layoutGroup} onNavigate={onNavigate} />
-      </SidebarSection>
       <SidebarSection title="Library">
-        <span aria-current="page" className="flex h-9 items-center gap-2.5 rounded-lg px-2 text-sm font-medium">
+        {/* The workspace's index route; switching workspace happens in the account menu. */}
+        <Link
+          href={scenarioHref(`/w/${workspaceId}`)}
+          onClick={onNavigate}
+          aria-current="page"
+          className="flex h-9 items-center gap-2.5 rounded-lg bg-background px-2 text-sm font-medium shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.04)]"
+        >
           <LayoutGrid className="size-4 text-muted-foreground" aria-hidden /> Content
-        </span>
+        </Link>
       </SidebarSection>
       <div className="mt-auto border-t pt-3">
         <AccountMenu workspaceId={workspaceId} onNavigate={onNavigate} />
@@ -65,7 +65,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
       <aside className="sticky top-0 hidden h-dvh border-r bg-surface md:block">
-        <SidebarBody workspaceId={workspaceId} layoutGroup="desktop" />
+        <SidebarBody workspaceId={workspaceId} />
       </aside>
 
       <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center justify-between border-b bg-background/90 pt-[env(safe-area-inset-top,0px)] pr-[max(1rem,env(safe-area-inset-right,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] backdrop-blur md:hidden">
@@ -80,11 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sheet open={navOpen} onOpenChange={setNavOpen}>
         <SheetContent side="left" className="w-72 overscroll-contain bg-surface p-0 pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <SidebarBody
-            workspaceId={workspaceId}
-            layoutGroup="mobile"
-            onNavigate={() => setNavOpen(false)}
-          />
+          <SidebarBody workspaceId={workspaceId} onNavigate={() => setNavOpen(false)} />
         </SheetContent>
       </Sheet>
 

@@ -2,8 +2,6 @@ import type { Transition } from "motion/react";
 
 /** Presses, chips, badges. */
 export const snappy: Transition = { type: "spring", visualDuration: 0.2, bounce: 0.1 };
-/** Sheets, trays, layout changes. */
-export const smooth: Transition = { type: "spring", visualDuration: 0.35, bounce: 0.15 };
 /** Shared-layout morphs (pill -> panel). No bounce: overshoot stretches the text inside. */
 export const morph: Transition = { type: "spring", visualDuration: 0.3, bounce: 0 };
 /** Anything that must not overshoot: measured heights, progress. Strong ease-out. */

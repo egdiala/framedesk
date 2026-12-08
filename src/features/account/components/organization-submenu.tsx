@@ -6,6 +6,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuLinkItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -23,7 +24,7 @@ export function OrganizationSubmenu({ workspaceId, onNavigate }: { workspaceId: 
 
   return (
     <DropdownMenuGroup>
-      <DropdownMenuLabel>Organization</DropdownMenuLabel>
+      <DropdownMenuLabel>Workspace</DropdownMenuLabel>
       <DropdownMenuSub>
         <DropdownMenuSubTrigger openOnHover className="gap-2">
           {current ? (
@@ -40,27 +41,29 @@ export function OrganizationSubmenu({ workspaceId, onNavigate }: { workspaceId: 
             {workspaces?.map((ws) => {
               const active = ws.id === workspaceId;
               return (
-                <DropdownMenuItem
+                <DropdownMenuLinkItem
                   key={ws.id}
+                  closeOnClick
                   className="gap-2"
                   onClick={onNavigate}
-                  render={<Link href={scenarioHref(`/w/${ws.id}`)} aria-current={active ? "page" : undefined} />}
+                  aria-current={active ? "page" : undefined}
+                  render={<Link href={scenarioHref(`/w/${ws.id}`)} />}
                 >
                   <WorkspaceLogo id={ws.id} name={ws.name} />
                   <span className="min-w-0 flex-1 truncate" title={ws.name}>
                     {ws.name}
                   </span>
                   {active && <Check className="text-muted-foreground" aria-hidden />}
-                </DropdownMenuItem>
+                </DropdownMenuLinkItem>
               );
             })}
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="gap-2" onClick={() => notInDemo("Creating organizations")}>
+          <DropdownMenuItem className="gap-2" onClick={() => notInDemo("Creating workspaces")}>
             <span className="grid size-5 place-items-center rounded-md border border-dashed text-muted-foreground">
               <Plus className="size-3" aria-hidden />
             </span>
-            New Organization
+            New Workspace
           </DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuSub>
