@@ -55,8 +55,8 @@ export function ContentToolbar({ params, updating }: Props) {
   }, []);
 
   return (
-    <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-      <div className="relative lg:w-72">
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+      <div className="relative lg:w-64 lg:shrink-0">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <input
           ref={inputRef}
@@ -78,7 +78,7 @@ export function ContentToolbar({ params, updating }: Props) {
         </kbd>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 lg:min-w-0 lg:flex-1">
         <FilterPopover label="Type" options={CONTENT_TYPES} selected={filter.types} onChange={(v) => setFilter("types", v)} optionLabel={(t) => TYPE_META[t].label} />
         <FilterPopover label="Status" options={STATUSES} selected={filter.statuses} onChange={(v) => setFilter("statuses", v)} optionLabel={titleCase} />
         <FilterPopover label="Visibility" options={VISIBILITIES} selected={filter.visibilities} onChange={(v) => setFilter("visibilities", v)} optionLabel={(v) => VISIBILITY_META[v].label} />
@@ -94,7 +94,7 @@ export function ContentToolbar({ params, updating }: Props) {
         </AnimatePresence>
       </div>
 
-      <div className="flex items-center gap-3 lg:ml-auto lg:flex-row-reverse">
+      <div className="flex items-center gap-3 lg:ml-auto lg:min-h-9 lg:shrink-0 lg:flex-row-reverse">
         <DropdownMenu>
           <DropdownMenuTrigger
             render={<Button variant="ghost" size="sm" className="h-8 rounded-full px-3 text-[13px] text-muted-foreground" />}
@@ -111,7 +111,7 @@ export function ContentToolbar({ params, updating }: Props) {
             </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span aria-live="polite" className="text-xs text-muted-foreground">
+        <span aria-live="polite" className="min-w-16 text-xs text-muted-foreground lg:text-right">
           {updating ? "Updating…" : ""}
         </span>
       </div>

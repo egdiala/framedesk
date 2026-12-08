@@ -79,7 +79,7 @@ export function EditMetadataForm({
       ref={formRef}
       noValidate
       aria-label="Edit details"
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         void form.handleSubmit();
@@ -104,11 +104,10 @@ export function EditMetadataForm({
                 aria-describedby={error ? "edit-title-error" : undefined}
                 maxLength={140}
               />
-              {error && (
-                <p id="edit-title-error" className="text-xs text-failed">
-                  {error}
-                </p>
-              )}
+              {/* Always present so an error doesn't push the fields below it down. */}
+              <p id="edit-title-error" className="min-h-4 text-xs leading-4 text-failed">
+                {error}
+              </p>
             </div>
           );
         }}
@@ -138,11 +137,10 @@ export function EditMetadataForm({
                 aria-invalid={!!error}
                 aria-describedby={error ? "edit-description-error" : undefined}
               />
-              {error && (
-                <p id="edit-description-error" className="text-xs text-failed">
-                  {error}
-                </p>
-              )}
+              {/* Always present so an error doesn't push the fields below it down. */}
+              <p id="edit-description-error" className="min-h-4 text-xs leading-4 text-failed">
+                {error}
+              </p>
             </div>
           );
         }}

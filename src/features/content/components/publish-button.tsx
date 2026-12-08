@@ -48,7 +48,7 @@ export function PublishButton({ item, perms, publish }: { item: Content; perms: 
       disabled={disabled}
       aria-describedby={!eligibility.allowed && !inFlight ? "publish-reason" : undefined}
       onClick={() => void publish.run(action)}
-      className={cn("h-10 min-w-32 rounded-full px-5", inFlight && "data-disabled:cursor-progress data-disabled:opacity-80")}
+      className={cn("h-10 min-w-36 rounded-full px-5", inFlight && "data-disabled:cursor-progress data-disabled:opacity-80")}
       render={<motion.button whileTap={disabled ? undefined : { scale: 0.97 }} transition={snappy} />}
     >
       <MorphText announce>{label}</MorphText>

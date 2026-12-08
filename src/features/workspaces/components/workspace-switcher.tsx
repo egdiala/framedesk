@@ -24,7 +24,19 @@ export function WorkspaceSwitcher({
   onNavigate?: () => void;
 }) {
   const { data, isPending, isError } = useWorkspaces();
-  if (isPending) return <p className="px-2 text-sm text-muted-foreground">Loading…</p>;
+  if (isPending) {
+    // Same row height and count as the seeded list, so the Library section doesn't jump down.
+    return (
+      <ul className="flex flex-col gap-0.5" aria-busy="true" aria-label="Loading workspaces">
+        {[0, 1].map((i) => (
+          <li key={i} className="flex h-9 items-center gap-2.5 px-2">
+            <span className="size-5 rounded-md bg-muted" />
+            <span className="h-3 w-24 rounded bg-muted" />
+          </li>
+        ))}
+      </ul>
+    );
+  }
   if (isError) return <p className="px-2 text-sm text-failed">Couldn&apos;t load workspaces</p>;
 
   return (

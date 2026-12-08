@@ -11,7 +11,14 @@ export function RoleBadge({ workspaceId }: { workspaceId: string }) {
     <span className="inline-flex h-6 items-center gap-1 rounded-full bg-muted px-2 text-xs font-medium text-foreground">
       <ShieldCheck className="size-3.5 text-muted-foreground" aria-hidden />
       <span className="sr-only">Your role: </span>
-      <MorphText announce>{data ? ROLE_LABEL[data.role] : "…"}</MorphText>
+      <span className="grid">
+        {Object.values(ROLE_LABEL).map((l) => (
+          <span key={l} aria-hidden className="invisible col-start-1 row-start-1">{l}</span>
+        ))}
+        <span className="col-start-1 row-start-1">
+          <MorphText announce>{data ? ROLE_LABEL[data.role] : ""}</MorphText>
+        </span>
+      </span>
     </span>
   );
 }
