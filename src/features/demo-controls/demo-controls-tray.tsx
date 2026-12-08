@@ -1,124 +1,22 @@
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
 import { FlaskConical, RotateCcw, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { usePathname, useRouter } from "next/navigation";
-import { useId, useState, useSyncExternalStore } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { permissionKeys } from "@/features/permissions/api/keys";
 import { ROLE_LABEL } from "@/features/permissions/lib/can";
 import { useWorkspaces } from "@/features/workspaces/api/queries";
-import type { Role } from "@/graphql/generated/graphql";
-// The tray is a stand-in for "someone else changed something on the server". It is the only
-// UI that touches the mock directly; the app itself only talks to the backend over GraphQL.
-import { db } from "@/mocks/db";
-import { type Scenario, SCENARIO_LABELS, SCENARIOS, scenarios } from "@/mocks/scenarios";
-import { morph, snappy } from "@/lib/motion";
-import { cn } from "@/lib/utils";
-
-const ROLES: Role[] = ["OWNER", "EDITOR", "VIEWER"];
-type Mode = "notify" | "silent";
-
-/** Panel content fades in once the shape has mostly opened, and gets out of the way fast on close. */
-const fade = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { duration: 0.15, delay: 0.1 } },
-  exit: { opacity: 0, transition: { duration: 0.08 } },
-};
-
-function useScenarioList() {
-  return useSyncExternalStore(scenarios.subscribe, scenarios.list, scenarios.list);
-}
-
-function Segmented<T extends string>({
-  value,
-  options,
-  onChange,
-  label,
-  optionLabel,
-}: {
-  value: T;
-  options: readonly T[];
-  onChange: (v: T) => void;
-  label: string;
-  optionLabel: (v: T) => string;
-}) {
-  const id = useId();
-  return (
-    <div role="radiogroup" aria-label={label} className="grid grid-flow-col gap-0.5 rounded-full bg-muted p-0.5">
-      {options.map((option) => {
-        const checked = option === value;
-        return (
-          <button
-            key={option}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            onClick={() => onChange(option)}
-            className={cn(
-              "relative h-7 rounded-full px-2.5 text-xs font-medium transition-colors",
-              checked ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {checked && (
-              <motion.span
-                layoutId={`${id}-indicator`}
-                transition={snappy}
-                className="absolute inset-0 rounded-full bg-background shadow-sm"
-              />
-            )}
-            <span className="relative">{optionLabel(option)}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
+import { SCENARIO_LABELS, SCENARIOS } from "@/mocks/scenarios";
+import { morph } from "@/lib/motion";
+import { Segmented } from "./components/segmented";
+import { fade, ROLES } from "./constants";
+import { useDemoControls } from "./hooks/use-demo-controls";
 
 export function DemoControlsTray({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const queryClient = useQueryClient();
-  const router = useRouter();
-  const pathname = usePathname();
   const workspaces = useWorkspaces();
-  const active = useScenarioList();
-  const [mode, setMode] = useState<Mode>("notify");
-  // Mirrors the server's roles so the control shows the truth even when the app hasn't been told.
-  const [serverRoles, setServerRoles] = useState<Record<string, Role>>({});
-  const roleOf = (ws: string) => serverRoles[ws] ?? db.role(ws);
-
-  function changeRole(ws: string, role: Role) {
-    db.setRole(ws, role);
-    setServerRoles((r) => ({ ...r, [ws]: role }));
-    if (mode === "notify") {
-      void queryClient.invalidateQueries({ queryKey: permissionKeys.detail(ws) });
-    } else {
-      toast("Role changed on the server only", { description: "The app hasn't been told. Try an action it still thinks is allowed." });
-    }
-  }
-
-  function toggleScenario(s: Scenario, on: boolean) {
-    scenarios.set(s, on);
-    const params = new URLSearchParams(window.location.search);
-    const list = scenarios.list();
-    if (list.length) params.set("scenario", list.join(","));
-    else params.delete("scenario");
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
-  }
-
-  async function reset() {
-    db.reset();
-    setServerRoles({});
-    await queryClient.resetQueries();
-    toast("Demo data reset");
-  }
+  const { active, mode, setMode, roleOf, changeRole, toggleScenario, reset } = useDemoControls();
 
   return (
-    // The pill stays mounted and the panel opens over it, sharing one layoutId, so Motion morphs
-    // one shape into the other instead of swapping two elements.
     <div className="fixed right-[max(1rem,env(safe-area-inset-right,0px))] bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40">
       <motion.button
         layoutId="demo-tray"
@@ -132,7 +30,6 @@ export function DemoControlsTray({ open, onOpenChange }: { open: boolean; onOpen
         style={{ borderRadius: 20 }}
         className="inline-flex h-10 items-center gap-2 border bg-popover px-4 text-sm font-medium shadow-[0_8px_24px_-10px_rgb(0_0_0/0.3)]"
       >
-        {/* layout="position" opts these into Motion's scale correction, so they don't stretch with the shape. */}
         <motion.span layout="position" transition={morph} className="grid">
           <FlaskConical className="size-4" aria-hidden />
         </motion.span>
@@ -161,7 +58,6 @@ export function DemoControlsTray({ open, onOpenChange }: { open: boolean; onOpen
           >
             <header className="flex items-start justify-between border-b px-4 py-3">
               <div className="flex flex-col">
-                {/* Sized to its text, like the pill's label, so the morph moves it without stretching it. */}
                 <motion.h2 layoutId="demo-tray-label" transition={morph} className="w-fit text-sm font-medium whitespace-nowrap">
                   Demo controls
                 </motion.h2>
