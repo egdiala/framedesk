@@ -1,8 +1,9 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Skeleton } from "skullet/react";
+import { Button } from "@/components/ui/button";
 import { usePermissions } from "@/features/permissions/api/queries";
 import { useWorkspaces } from "@/features/workspaces/api/queries";
 import { describeError } from "@/graphql/errors";
@@ -18,6 +19,8 @@ import { PageHeader } from "./page-header";
 import { EmptyState, ErrorState, PartialDataBanner } from "./states";
 
 const ALL = { search: "", filter: EMPTY_FILTERS };
+/** Rows rendered per step. The list isn't paginated server-side, so the DOM is capped instead. */
+const PAGE = 60;
 
 export function ContentScreen() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
@@ -34,6 +37,12 @@ export function ContentScreen() {
     () => (list.data ? sortContent(list.data.items, params.sort) : null),
     [list.data, params.sort],
   );
+  // Reset the cap whenever the view changes (workspace, search, filters, sort).
+  const viewKey = `${workspaceId}|${JSON.stringify(params.listParams)}|${params.sort}`;
+  const [limit, setLimit] = useState({ key: viewKey, rows: PAGE });
+  if (limit.key !== viewKey) setLimit({ key: viewKey, rows: PAGE });
+  const visibleItems = useMemo(() => items?.slice(0, limit.rows) ?? null, [items, limit.rows]);
+  const hiddenCount = items ? Math.max(0, items.length - limit.rows) : 0;
 
   const returnFocus = useRef<HTMLElement | null>(null);
   const { openItem } = params;
@@ -69,18 +78,32 @@ export function ContentScreen() {
         {list.isError && !list.data ? (
           <ErrorState message={describeError(list.error)} onRetry={() => void list.refetch()} retrying={list.isFetching} />
         ) : (
-          <Skeleton data={items} sample={SAMPLE_ITEMS} label="Loading content">
+          <Skeleton data={visibleItems} sample={SAMPLE_ITEMS} label="Loading content">
             {(rows) =>
               rows.length === 0 ? (
                 <EmptyState filtered={params.hasActiveFilters} onClear={params.clearFilters} />
               ) : (
                 <>
-                  <div className="hidden md:block">
+                  <div className="hidden lg:block">
                     <ContentTable items={rows} onOpen={onOpen} selectedId={params.item} />
                   </div>
-                  <div className="md:hidden">
+                  <div className="lg:hidden">
                     <ContentCardList items={rows} onOpen={onOpen} />
                   </div>
+                  {hiddenCount > 0 && (
+                    <div className="flex flex-col items-center gap-2 pt-4">
+                      <p className="tabular text-xs text-muted-foreground">
+                        Showing {rows.length.toLocaleString("en")} of {(items?.length ?? 0).toLocaleString("en")}
+                      </p>
+                      <Button
+                        variant="outline"
+                        className="rounded-full px-4"
+                        onClick={() => setLimit((l) => ({ ...l, rows: l.rows + PAGE }))}
+                      >
+                        Show {Math.min(PAGE, hiddenCount)} more
+                      </Button>
+                    </div>
+                  )}
                 </>
               )
             }

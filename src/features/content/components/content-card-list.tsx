@@ -34,7 +34,7 @@ export function ContentCardList({ items, onOpen }: { items: Content[]; onOpen: O
               >
                 <Thumbnail item={item} className="size-14" />
                 <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                  <span className="truncate text-sm font-medium">{item.title}</span>
+                  <span dir="auto" title={item.title} className="truncate text-sm font-medium">{item.title}</span>
                   <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
                     <StatusBadge status={item.publicationStatus} />
                     <span className="inline-flex items-center gap-1">

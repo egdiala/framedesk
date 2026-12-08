@@ -7,6 +7,7 @@ import { SkulletProvider } from "skullet/react";
 import { type ReactNode, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { DataToggle } from "@/features/dev/data-toggle";
 import { MockProvider } from "./mock-provider";
 
 export function makeQueryClient() {
@@ -51,6 +52,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <ClientProviders client={client}>
         {children}
         {showDevtools && <ReactQueryDevtools buttonPosition="bottom-left" />}
+        {process.env.NODE_ENV !== "production" && <DataToggle />}
       </ClientProviders>
     </MockProvider>
   );

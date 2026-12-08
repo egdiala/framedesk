@@ -2,12 +2,14 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 import { parseScenarios, scenarios } from "@/mocks/scenarios";
+import { readDatasetParam } from "@/features/dev/data-toggle";
 
 let started: Promise<unknown> | undefined;
 
 /** The mock is the backend in every environment (dev, tests, deployed preview), so wait for it. */
 function startMock() {
-  started ??= import("@/mocks/browser").then(({ worker }) => {
+  started ??= Promise.all([import("@/mocks/browser"), import("@/mocks/db")]).then(([{ worker }, { db }]) => {
+    if (process.env.NODE_ENV !== "production") db.reset(readDatasetParam());
     scenarios.replace(parseScenarios(new URLSearchParams(window.location.search).get("scenario")));
     return worker.start({ onUnhandledFrame: "bypass", quiet: true });
   });

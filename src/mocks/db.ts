@@ -6,6 +6,9 @@ import type {
   Visibility,
 } from "@/graphql/generated/graphql";
 
+import { buildDataset, type Dataset } from "./datasets";
+import { thumbnail } from "./thumbnails";
+
 export type WorkspaceRecord = { id: string; name: string; slug: string };
 
 export type ContentRecord = {
@@ -30,25 +33,13 @@ const WORKSPACES: WorkspaceRecord[] = [
   { id: KILO, name: "Kilo Studios", slug: "kilo-studios" },
 ];
 
-// Different default roles per workspace show that permissions are workspace-scoped.
-const DEFAULT_ROLES: Record<string, Role> = { [HARBOR]: "OWNER", [KILO]: "EDITOR" };
-
-const PALETTES = [
-  ["#1f3a5f", "#4f7cac"],
-  ["#5b2a1d", "#d9895b"],
-  ["#20403a", "#6fb3a0"],
-  ["#3d2f57", "#a08ad1"],
-  ["#4a4520", "#d4c46a"],
-  ["#4b1f2e", "#d06b88"],
+const WORST_WORKSPACES: WorkspaceRecord[] = [
+  { id: HARBOR, name: "Northwind Regional Broadcasting & Digital Publishing Group", slug: "northwind" },
+  { id: KILO, name: "Kō", slug: "ko" },
 ];
 
-/** Deterministic abstract thumbnail: no network, same output every run. */
-function thumbnail(index: number): string {
-  const [from, to] = PALETTES[index % PALETTES.length] ?? ["#333", "#999"];
-  const cx = 20 + ((index * 37) % 60);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="160" height="90" fill="url(#g)"/><circle cx="${cx}%" cy="62%" r="26" fill="#fff" fill-opacity=".14"/><circle cx="${100 - cx}%" cy="30%" r="14" fill="#fff" fill-opacity=".1"/></svg>`;
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
+// Different default roles per workspace show that permissions are workspace-scoped.
+const DEFAULT_ROLES: Record<string, Role> = { [HARBOR]: "OWNER", [KILO]: "EDITOR" };
 
 type Seed = Omit<ContentRecord, "workspaceId" | "thumbnailUrl" | "processingProgress"> & {
   processingProgress?: number;
@@ -102,21 +93,29 @@ function createDb() {
   let content = new Map<string, ContentRecord>();
   let roles = new Map<string, Role>();
   let idempotency = new Map<string, IdempotentResult>();
+  let current: Dataset = "demo";
+  const workspaces = () => (current === "worst" ? WORST_WORKSPACES : WORKSPACES);
 
   const db = {
     /** Injectable so tests can pin timestamps written by mutations. */
     now: () => new Date(),
 
-    reset() {
-      content = new Map(
-        [...build(HARBOR, HARBOR_SEED, 0), ...build(KILO, KILO_SEED, 3)].map((c) => [c.id, c]),
-      );
+    dataset: () => current,
+
+    /** `dataset` swaps the seed for break-ui stress data (dev only, via `?data=`). */
+    reset(dataset: Dataset = current) {
+      current = dataset;
+      const seeded =
+        dataset === "demo"
+          ? [...build(HARBOR, HARBOR_SEED, 0), ...build(KILO, KILO_SEED, 3)]
+          : buildDataset(dataset, { harbor: HARBOR, kilo: KILO, demo: build(HARBOR, HARBOR_SEED, 0) });
+      content = new Map(seeded.map((c) => [c.id, c]));
       roles = new Map(Object.entries(DEFAULT_ROLES));
       idempotency = new Map();
     },
 
-    workspaces: () => WORKSPACES,
-    workspace: (id: string) => WORKSPACES.find((w) => w.id === id),
+    workspaces,
+    workspace: (id: string) => workspaces().find((w) => w.id === id),
 
     role: (workspaceId: string): Role => roles.get(workspaceId) ?? "VIEWER",
     setRole: (workspaceId: string, role: Role) => void roles.set(workspaceId, role),

@@ -55,8 +55,8 @@ export function ContentToolbar({ params, updating }: Props) {
   }, []);
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-center">
-      <div className="relative md:w-72">
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="relative lg:w-72">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <input
           ref={inputRef}
@@ -73,7 +73,7 @@ export function ContentToolbar({ params, updating }: Props) {
           aria-label="Search content"
           className="h-9 w-full rounded-full border bg-background pr-9 pl-9 text-base outline-none placeholder:text-muted-foreground focus-visible:border-foreground/40 md:text-sm [&::-webkit-search-cancel-button]:hidden"
         />
-        <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border bg-muted px-1.5 font-mono text-[11px] text-muted-foreground md:block">
+        <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded border bg-muted px-1.5 font-mono text-[11px] text-muted-foreground lg:block">
           /
         </kbd>
       </div>
@@ -94,7 +94,7 @@ export function ContentToolbar({ params, updating }: Props) {
         </AnimatePresence>
       </div>
 
-      <div className="flex items-center gap-3 md:ml-auto md:flex-row-reverse">
+      <div className="flex items-center gap-3 lg:ml-auto lg:flex-row-reverse">
         <DropdownMenu>
           <DropdownMenuTrigger
             render={<Button variant="ghost" size="sm" className="h-8 rounded-full px-3 text-[13px] text-muted-foreground" />}

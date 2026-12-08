@@ -54,7 +54,7 @@ export function EditMetadataForm({
     validators: { onChange: schema, onSubmit: schema },
     onSubmit: async ({ value }) => {
       try {
-        await mutation.mutateAsync({ title: value.title.trim(), description: value.description.trim(), visibility: value.visibility });
+        await mutation.mutateAsync({ title: value.title.replace(/\s+/g, " ").trim(), description: value.description.trim(), visibility: value.visibility });
         toast.success("Changes saved");
         onDone();
       } catch {

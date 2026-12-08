@@ -21,8 +21,8 @@ export function PageHeader({ workspaceName, items }: { workspaceName: string | u
   const count = (predicate: (c: Content) => boolean) => (items ? items.filter(predicate).length : null);
   return (
     <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-      <div className="flex flex-col gap-1.5">
-        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <p className="truncate text-xs font-medium tracking-wider text-muted-foreground uppercase" title={workspaceName}>
           <MorphText>{workspaceName ?? " "}</MorphText>
         </p>
         <h1 className="text-3xl font-semibold tracking-tight">Content</h1>

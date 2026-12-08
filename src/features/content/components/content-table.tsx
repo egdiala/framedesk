@@ -65,13 +65,15 @@ export function ContentTable({ items, onOpen, selectedId }: { items: Content[]; 
                   selectedId === item.id && "[&>td]:bg-muted/70",
                 )}
               >
-                <td className="pl-2 first:rounded-l-lg">
+                <td className="pr-4 pl-2">
                   <div className="flex min-w-0 items-center gap-3">
                     <Thumbnail item={item} className="size-10" />
                     <button
                       type="button"
                       data-open-item
                       data-row-id={item.id}
+                      dir="auto"
+                      title={item.title}
                       onClick={(e) => {
                         e.stopPropagation();
                         onOpen(item.id, e.currentTarget);

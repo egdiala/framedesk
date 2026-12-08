@@ -127,7 +127,7 @@ function DetailBody({
           <StatusBadge status={item.publicationStatus} morph celebrate={publish.status === "success" && publish.action === "publish"} />
           {refreshing && <span className="text-xs text-muted-foreground">Updating…</span>}
         </div>
-        <SheetTitle className="text-xl leading-snug font-semibold text-balance">{item.title}</SheetTitle>
+        <SheetTitle dir="auto" className="text-xl leading-snug font-semibold text-balance [overflow-wrap:anywhere]">{item.title}</SheetTitle>
       </div>
 
       <AutoHeight>
@@ -138,8 +138,8 @@ function DetailBody({
             </motion.div>
           ) : (
             <motion.div key="view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="px-6 pt-3 pb-6">
-              <SheetDescription className="text-sm leading-relaxed text-pretty text-muted-foreground">
-                {item.description ?? <span className="italic">No description</span>}
+              <SheetDescription dir="auto" className="text-sm leading-relaxed text-pretty whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]">
+                {item.description?.trim() || <span className="italic">No description</span>}
               </SheetDescription>
 
               <dl className="mt-5 grid grid-cols-[7.5rem_1fr] gap-y-3 border-t pt-5 text-sm">

@@ -141,7 +141,7 @@ export const resolvers = {
       if (ctx.scenarios.has("update-fails")) {
         fail("INTERNAL_SERVER_ERROR", "The content service couldn't save your changes. Try again in a moment.");
       }
-      const title = input.title.trim();
+      const title = input.title.replace(/\s+/g, " ").trim();
       if (title.length < 1 || title.length > 120) fail("BAD_USER_INPUT", "Title must be 1–120 characters");
       if ((input.description?.length ?? 0) > 500) fail("BAD_USER_INPUT", "Description must be 500 characters or fewer");
       return db.update(item.id, {

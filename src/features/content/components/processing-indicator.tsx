@@ -26,7 +26,7 @@ export function ProcessingIndicator({
       </span>
     );
   }
-  const progress = item.processingProgress ?? 0;
+  const progress = Math.min(100, Math.max(0, Math.round(item.processingProgress ?? 0)));
   return (
     <span className="inline-flex items-center gap-2 text-processing">
       <span

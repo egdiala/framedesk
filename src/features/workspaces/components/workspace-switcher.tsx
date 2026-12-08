@@ -55,7 +55,7 @@ export function WorkspaceSwitcher({
               >
                 {ws.name.charAt(0)}
               </span>
-              <span className="flex-1 truncate">{ws.name}</span>
+              <span className="min-w-0 flex-1 truncate" title={ws.name}>{ws.name}</span>
               {active && <Check className="size-3.5" aria-hidden />}
             </Link>
           </li>
