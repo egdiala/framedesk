@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import { smooth } from "@/lib/motion";
+import { settle } from "@/lib/motion";
 
 /** Animates its height to fit its content, so a container morphs between states (tray-style) instead of jumping. */
 export function AutoHeight({ children, className }: { children: ReactNode; className?: string }) {
@@ -20,7 +20,7 @@ export function AutoHeight({ children, className }: { children: ReactNode; class
   }, []);
 
   return (
-    <motion.div className={className} style={{ overflow: "hidden" }} initial={false} animate={{ height }} transition={smooth}>
+    <motion.div className={className} style={{ overflow: "hidden" }} initial={false} animate={{ height }} transition={settle}>
       <div ref={inner}>{children}</div>
     </motion.div>
   );

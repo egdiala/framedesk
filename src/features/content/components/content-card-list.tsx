@@ -1,7 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { ANIMATE_LIST_MAX } from "@/lib/motion";
 import { formatRelative } from "@/lib/format";
 import type { Content } from "../types";
 import type { OpenItem } from "./content-table";
@@ -12,20 +10,12 @@ import { Thumbnail } from "./thumbnail";
 
 /** Below 768px the table becomes cards: same data, one tap target per item. */
 export function ContentCardList({ items, onOpen }: { items: Content[]; onOpen: OpenItem }) {
-  const animate = items.length <= ANIMATE_LIST_MAX;
   return (
     <ul className="flex flex-col gap-2" aria-label="Content in this workspace">
-      <AnimatePresence initial={false}>
         {items.map((item) => {
           const { label, Icon } = TYPE_META[item.type];
           return (
-            <motion.li
-              key={item.id}
-              initial={animate ? { opacity: 0 } : false}
-              animate={{ opacity: 1 }}
-              exit={animate ? { opacity: 0 } : undefined}
-              transition={{ duration: 0.15 }}
-            >
+            <li key={item.id}>
               <button
                 type="button"
                 data-row-id={item.id}
@@ -45,10 +35,9 @@ export function ContentCardList({ items, onOpen }: { items: Content[]; onOpen: O
                   </span>
                 </span>
               </button>
-            </motion.li>
+            </li>
           );
         })}
-      </AnimatePresence>
     </ul>
   );
 }

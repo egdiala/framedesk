@@ -192,3 +192,20 @@
     font-size: 16px;
   }
 }
+
+/* Reduced motion: keep the fades, drop the movement. MotionConfig covers Motion; this covers
+   the CSS-driven primitives (tw-animate zoom on popovers/menus, the sheet's slide). */
+@media (prefers-reduced-motion: reduce) {
+  [data-open],
+  [data-closed] {
+    --tw-enter-scale: 1;
+    --tw-exit-scale: 1;
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+  }
+  [data-slot="sheet-content"] {
+    translate: none !important;
+  }
+}

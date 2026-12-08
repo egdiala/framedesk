@@ -1,7 +1,6 @@
 "use client";
 
 import { Link2, MoreHorizontal, PanelRightOpen } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,7 +9,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ANIMATE_LIST_MAX } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { Content } from "../types";
 import { TypeLabel, VisibilityLabel } from "./labels";
@@ -30,10 +28,8 @@ function copyLink(id: string) {
   );
 }
 
-const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } };
 
 export function ContentTable({ items, onOpen, selectedId }: { items: Content[]; onOpen: OpenItem; selectedId: string | null }) {
-  const animate = items.length <= ANIMATE_LIST_MAX;
   return (
     <table className="w-full table-fixed border-separate border-spacing-0 text-sm">
       <caption className="sr-only">Content in this workspace</caption>
@@ -49,13 +45,10 @@ export function ContentTable({ items, onOpen, selectedId }: { items: Content[]; 
         </tr>
       </thead>
       <tbody>
-        <AnimatePresence initial={false}>
           {items.map((item) => {
             return (
-              <motion.tr
+              <tr
                 key={item.id}
-                {...(animate ? fade : {})}
-                transition={{ duration: 0.15 }}
                 onClick={(e) => {
                   const button = e.currentTarget.querySelector<HTMLElement>("[data-open-item]");
                   if (button) onOpen(item.id, button);
@@ -111,10 +104,9 @@ export function ContentTable({ items, onOpen, selectedId }: { items: Content[]; 
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </td>
-              </motion.tr>
+              </tr>
             );
           })}
-        </AnimatePresence>
       </tbody>
     </table>
   );

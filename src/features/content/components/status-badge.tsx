@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleDashed } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { MorphText } from "@/components/morph-text";
 import { cn } from "@/lib/utils";
 import type { PublicationStatus } from "../types";
@@ -23,10 +23,11 @@ export function StatusBadge({
   celebrate?: boolean;
   morph?: boolean;
 }) {
+  const reduced = useReducedMotion();
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 rounded-full pr-2.5 pl-2 text-xs font-medium transition-colors duration-300",
+        "inline-flex h-6 items-center gap-1.5 rounded-full pr-2.5 pl-2 text-xs font-medium transition-colors duration-200",
         STYLE[status],
       )}
     >
@@ -40,7 +41,7 @@ export function StatusBadge({
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            initial={celebrate ? { pathLength: 0 } : false}
+            initial={celebrate && !reduced ? { pathLength: 0 } : false}
             animate={{ pathLength: 1 }}
             transition={{ duration: 0.45, ease: [0.65, 0, 0.35, 1], delay: 0.1 }}
           />

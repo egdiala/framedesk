@@ -2,7 +2,7 @@
 
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { motion } from "motion/react";
-import { smooth } from "@/lib/motion";
+import { settle } from "@/lib/motion";
 import type { Content } from "../types";
 
 export function ProcessingIndicator({
@@ -41,7 +41,7 @@ export function ProcessingIndicator({
           className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-processing"
           initial={false}
           animate={{ scaleX: progress / 100 }}
-          transition={smooth}
+          transition={settle}
         />
       </span>
       <span className="tabular text-xs font-medium">{progress}%</span>
