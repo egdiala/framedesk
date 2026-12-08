@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 import { parseScenarios, scenarios } from "@/mocks/scenarios";
-import { readDatasetParam } from "@/features/dev/data-toggle";
+import { readDatasetParam } from "@/features/dev/lib/read-dataset-param";
 
 let started: Promise<unknown> | undefined;
 
