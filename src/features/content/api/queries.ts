@@ -22,7 +22,7 @@ export function contentListQueryFn(workspaceId: string, params: ContentListParam
   };
 }
 
-export function useContentList(workspaceId: string, params: ContentListParams) {
+export function useContentList(workspaceId: string, params: ContentListParams, { poll = true } = {}) {
   return useQuery({
     queryKey: contentKeys.list(workspaceId, params),
     queryFn: contentListQueryFn(workspaceId, params),
@@ -31,7 +31,8 @@ export function useContentList(workspaceId: string, params: ContentListParams) {
     // that would show workspace A's items under workspace B's name.
     placeholderData: (prev, prevQuery) =>
       prevQuery?.queryKey[1] === workspaceId ? prev : undefined,
-    refetchInterval: (query) => (query.state.data?.items.some(isProcessing) ? POLL_MS : false),
+    // Poll only while something visible is still processing.
+    refetchInterval: (query) => (poll && query.state.data?.items.some(isProcessing) ? POLL_MS : false),
   });
 }
 

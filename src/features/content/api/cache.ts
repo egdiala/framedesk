@@ -16,5 +16,6 @@ export async function writeConfirmedContent(queryClient: QueryClient, item: Cont
     list ? { ...list, items: list.items.map((c) => (c.id === item.id ? item : c)) } : list,
   );
   // The change may move the item in or out of a filtered list, so let the server re-decide.
-  await queryClient.invalidateQueries({ queryKey: contentKeys.lists(ws) });
+  // Not awaited: the confirmed item is already on screen; this only re-checks list membership.
+  void queryClient.invalidateQueries({ queryKey: contentKeys.lists(ws) });
 }
