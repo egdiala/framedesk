@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { FlaskConical, LayoutGrid, Menu } from "lucide-react";
+import { LayoutGrid, Menu } from "lucide-react";
 import { useParams } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -21,11 +21,10 @@ function SidebarSection({ title, children }: { title: string; children: ReactNod
   );
 }
 
-function SidebarBody({ workspaceId, layoutGroup, onNavigate, onOpenDemo }: {
+function SidebarBody({ workspaceId, layoutGroup, onNavigate }: {
   workspaceId: string;
   layoutGroup: string;
   onNavigate?: () => void;
-  onOpenDemo: () => void;
 }) {
   return (
     <div className="flex h-full flex-col gap-7 p-3 pt-5">
@@ -44,9 +43,6 @@ function SidebarBody({ workspaceId, layoutGroup, onNavigate, onOpenDemo }: {
           <span className="min-w-0 flex-1 truncate text-sm font-medium">Demo user</span>
           <RoleBadge workspaceId={workspaceId} />
         </div>
-        <Button variant="ghost" className="h-9 justify-start rounded-lg px-2 text-muted-foreground" onClick={onOpenDemo}>
-          <FlaskConical aria-hidden /> Demo controls
-        </Button>
       </div>
     </div>
   );
@@ -72,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
       <aside className="sticky top-0 hidden h-dvh border-r bg-surface md:block">
-        <SidebarBody workspaceId={workspaceId} layoutGroup="desktop" onOpenDemo={() => setDemoOpen(true)} />
+        <SidebarBody workspaceId={workspaceId} layoutGroup="desktop" />
       </aside>
 
       <header className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center justify-between border-b bg-background/90 pt-[env(safe-area-inset-top,0px)] pr-[max(1rem,env(safe-area-inset-right,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] backdrop-blur md:hidden">
@@ -91,10 +87,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             workspaceId={workspaceId}
             layoutGroup="mobile"
             onNavigate={() => setNavOpen(false)}
-            onOpenDemo={() => {
-              setNavOpen(false);
-              setDemoOpen(true);
-            }}
           />
         </SheetContent>
       </Sheet>
