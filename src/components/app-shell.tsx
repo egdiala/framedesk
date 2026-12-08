@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { AccountMenu } from "@/features/account/components/account-menu";
 import { DemoControlsTray } from "@/features/demo-controls/demo-controls-tray";
 import { RoleBadge } from "@/features/permissions/components/role-badge";
 import { workspaceKeys } from "@/features/workspaces/api/keys";
@@ -37,12 +38,8 @@ function SidebarBody({ workspaceId, layoutGroup, onNavigate }: {
           <LayoutGrid className="size-4 text-muted-foreground" aria-hidden /> Content
         </span>
       </SidebarSection>
-      <div className="mt-auto flex flex-col gap-3 border-t pt-4">
-        <div className="flex items-center gap-2.5 px-2">
-          <span aria-hidden className="grid size-8 place-items-center rounded-full bg-muted text-xs font-semibold">DU</span>
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">Demo user</span>
-          <RoleBadge workspaceId={workspaceId} />
-        </div>
+      <div className="mt-auto border-t pt-3">
+        <AccountMenu workspaceId={workspaceId} onNavigate={onNavigate} />
       </div>
     </div>
   );

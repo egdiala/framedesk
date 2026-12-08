@@ -7,11 +7,7 @@ import { scenarioHref } from "@/lib/scenario-href";
 import { smooth } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useWorkspaces } from "../api/queries";
-
-const INITIAL_TINT: Record<string, string> = {
-  ws_harbor: "bg-[oklch(0.42_0.08_240)]",
-  ws_kilo: "bg-[oklch(0.45_0.1_30)]",
-};
+import { WorkspaceLogo } from "./workspace-logo";
 
 export function WorkspaceSwitcher({
   currentId,
@@ -61,12 +57,7 @@ export function WorkspaceSwitcher({
                 active ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <span
-                aria-hidden
-                className={cn("grid size-5 place-items-center rounded-md text-[11px] font-semibold text-white", INITIAL_TINT[ws.id] ?? "bg-foreground")}
-              >
-                {ws.name.charAt(0)}
-              </span>
+              <WorkspaceLogo id={ws.id} name={ws.name} />
               <span className="min-w-0 flex-1 truncate" title={ws.name}>{ws.name}</span>
               {active && <Check className="size-3.5" aria-hidden />}
             </Link>
