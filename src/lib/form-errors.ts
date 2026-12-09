@@ -1,4 +1,3 @@
-/** The first validation message from a field's errors (strings or Standard Schema issues). */
 export function firstErrorMessage(errors: readonly unknown[]): string | undefined {
   const first = errors[0];
   if (typeof first === "string") return first;

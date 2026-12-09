@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { PublishContentMutation } from "@/features/content/api/operations";
 import { gqlRequest } from "@/graphql/fetcher";
 import { GqlError } from "@/graphql/errors";
@@ -15,6 +15,18 @@ describe("Scenario D: a video that is still processing", () => {
     expect(publish).toHaveAttribute("data-disabled");
     expect(within(dialog).getByText(/Still processing \(\d+%\)/)).toBeInTheDocument();
   });
+
+  it("keeps the list behind the sheet in step while only the sheet polls", async () => {
+    db.setRole(KILO, "OWNER");
+    renderApp(`/w/${KILO}?item=ks_01`);
+
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(within(dialog).getByRole("button", { name: "Publish" })).not.toHaveAttribute("data-disabled"), {
+      timeout: 12_000,
+    });
+    const row = screen.getAllByRole("row", { hidden: true }).find((r) => r.textContent?.includes("Season 2 Trailer"));
+    expect(row).toHaveTextContent("Ready");
+  }, 15_000);
 
   it("is rejected by the server too: the frontend check is not the safeguard", async () => {
     db.setRole(KILO, "OWNER");

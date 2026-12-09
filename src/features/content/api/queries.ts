@@ -1,8 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import type { GraphQLFormattedError } from "graphql";
 import { gqlRequest } from "@/graphql/fetcher";
 import { type ContentListParams, toGraphQLFilter } from "../lib/filters";
 import type { Content } from "../types";
+import { replaceInLists } from "./cache";
 import { contentKeys } from "./keys";
 import { ContentDetailQuery, WorkspaceContentQuery } from "./operations";
 
@@ -50,9 +52,26 @@ export function contentDetailOptions(workspaceId: string, id: string) {
 }
 
 export function useContentDetail(workspaceId: string, id: string | null) {
-  return useQuery({
+  const queryClient = useQueryClient();
+  const query = useQuery({
     ...contentDetailOptions(workspaceId, id ?? ""),
     enabled: id !== null,
     refetchInterval: (query) => (isProcessing(query.state.data) ? POLL_MS : false),
   });
+
+  // While the sheet is open it is the only poller (the list pauses, because each read advances
+  // processing in the mock), so each fresh copy is pushed into the lists behind it.
+  const item = query.data;
+  const wasProcessing = useRef(false);
+  useEffect(() => {
+    if (!item) return;
+    replaceInLists(queryClient, item);
+    // Finishing can move the item in or out of a "Processing" filter: let the server re-decide once.
+    if (wasProcessing.current && !isProcessing(item)) {
+      void queryClient.invalidateQueries({ queryKey: contentKeys.lists(item.workspaceId) });
+    }
+    wasProcessing.current = isProcessing(item);
+  }, [item, queryClient]);
+
+  return query;
 }
